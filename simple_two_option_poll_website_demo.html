@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Poll</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .poll-box {
+      background: #fff;
+      padding: 30px;
+      width: 100%;
+      max-width: 450px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 28px;
+    }
+    button {
+      width: 100%;
+      padding: 18px;
+      margin: 15px 0;
+      font-size: 20px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .bnp { background: #1e88e5; color: #fff; font-weight: bold; }
+    .jamat { background: #43a047; color: #fff; font-weight: bold; }
+    button:disabled { background: #ccc; cursor: not-allowed; }
+    .result { margin-top: 20px; font-size: 18px; font-weight: bold; }
+    .bars { margin-top: 15px; text-align: left; }
+    progress { height: 25px; border-radius: 12px; }
+    .note { margin-top: 15px; font-size: 14px; color: #666; }
+  </style>
+</head>
+<body>
+  <div class="poll-box">
+    <h2>Demo Vote Poll</h2>
+
+    <button class="bnp" id="voteBNP">BNP 🌾🌾</button>
+    <button class="jamat" id="voteJamat">Jamat ⚖️⚖️</button>
+
+    <div class="result" id="result"></div>
+
+    <div class="bars">
+      <div>BNP 🌾🌾</div>
+      <progress id="bnpBar" value="0" max="100"></progress>
+      <div>Jamat ⚖️⚖️</div>
+      <progress id="jamatBar" value="0" max="100"></progress>
+    </div>
+
+    <div class="note">Made by ChatGPT | আপনার মতামত দিতে পারেন</div>
+  </div>
+
+  <script>
+    const resultDiv = document.getElementById('result');
+    const bnpBtn = document.getElementById('voteBNP');
+    const jamatBtn = document.getElementById('voteJamat');
+    const bnpBar = document.getElementById('bnpBar');
+    const jamatBar = document.getElementById('jamatBar');
+
+    let bnpVotes = Number(localStorage.getItem('bnpVotes')) || 0;
+    let jamatVotes = Number(localStorage.getItem('jamatVotes')) || 0;
+    const voted = localStorage.getItem('voted');
+
+    function updateResult() {
+      const total = bnpVotes + jamatVotes;
+      const safeTotal = total === 0 ? 1 : total;
+      bnpBar.value = Math.round((bnpVotes / safeTotal) * 100);
+      jamatBar.value = Math.round((jamatVotes / safeTotal) * 100);
+      resultDiv.innerHTML = `BNP: <b>${bnpVotes}</b> votes (${bnpBar.value}%)<br>Jamat: <b>${jamatVotes}</b> votes (${jamatBar.value}%)`;
+    }
+
+    if (voted) {
+      bnpBtn.disabled = true;
+      jamatBtn.disabled = true;
+      updateResult();
+      resultDiv.innerHTML += '<br><br>✅ আপনি আগেই ভোট দিয়েছেন';
+    }
+
+    bnpBtn.addEventListener('click', () => {
+      if (!localStorage.getItem('voted')) {
+        bnpVotes++;
+        localStorage.setItem('bnpVotes', bnpVotes);
+        localStorage.setItem('voted', 'yes');
+        bnpBtn.disabled = true;
+        jamatBtn.disabled = true;
+        updateResult();
+      }
+    });
+
+    jamatBtn.addEventListener('click', () => {
+      if (!localStorage.getItem('voted')) {
+        jamatVotes++;
+        localStorage.setItem('jamatVotes', jamatVotes);
+        localStorage.setItem('voted', 'yes');
+        bnpBtn.disabled = true;
+        jamatBtn.disabled = true;
+        updateResult();
+      }
+    });
+
+    updateResult();
+  </script>
+</body>
+</html>
